@@ -83,10 +83,11 @@ import FastNoiseLite from './FastNoiseLite.js';
 // koi-pond-v2-editor: editable for everyone (localStorage + share URL) + wave-sim dynamic wave-sim + soft sky reflection + caustic depth; Recast nav + Jolt + FastNoiseLite + meshoptimizer
 const params=new URLSearchParams(location.search);
 // ---- editable settings: defaults < localStorage < URL params (shared links win) ----
-const SET_DEF={water:'#0a4a5c',temp:0,ripple:1,refl:1,caustic:1,koi:12,speed:1,size:1,
+const SET_DEF={water:'#14301f',temp:0,ripple:1,refl:1,caustic:1,koi:12,speed:1,size:1,
  lily:100,rain:0,rainAmt:70,dragon:1,petals:1,mode:0,gfx:'high'};
 const SET={...SET_DEF};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('koi-v2-settings')||'{}'))}catch(e){}
+if(SET.water==='#0a4a5c')SET.water=SET_DEF.water; // move saved old default to the new colour
 for(const k of Object.keys(SET_DEF)){const v=params.get(k);if(v!==null)
  SET[k]=k==='water'?('#'+v.replace('#','')):parseFloat(v);}
 if(params.get('gfx')&&['low','mid','high'].includes(params.get('gfx')))SET.gfx=params.get('gfx');
@@ -277,30 +278,29 @@ const bottomUniforms={uTime:{value:0},uRip:{value:ripples},uWave:{value:WAVE.tex
     float wh=waveH(vP);
     // refraction: surface waves bend where the bottom appears
     vec2 rp=vP+grad*(0.10+0.22*depth)+wh*0.03;
-    vec3 shallow=vec3(.63,.59,.38),mid=vec3(.045,.37,.46),deep=vec3(.008,.15,.29);
+    vec3 shallow=vec3(.37,.40,.26),mid=vec3(.11,.25,.18),deep=vec3(.035,.10,.075);
     vec3 col=mix(shallow,mid,smoothstep(0.,.55,depth));
     col=mix(col,deep,smoothstep(.5,1.,depth));
     col*=0.97+0.05*sin(rp.x*9.1+rp.y*7.3)*sin(rp.y*11.7-rp.x*5.9); // soft mottling
-    col*=0.985+0.03*hash(floor(rp*60.));                           // fine sand grain
     // caustic depth of field: crisp in the shallows, blurred + dimmer deep down
-    float blur=mix(0.012,0.20,pow(depth,1.3));
+    float blur=mix(0.03,0.20,pow(depth,1.3));
     vec2 cp=rp*0.5+grad*0.16;
-    float ca=caust(cp,uTime*0.5);float wsum=1.;
+    float ca=caust(cp,uTime*0.3);float wsum=1.;
     if(uQuality>0.5){
-     ca+=0.7*(caust(cp+vec2(blur,blur*.6),uTime*0.5)
+     ca+=0.7*(caust(cp+vec2(blur,blur*.6),uTime*0.3)
              +caust(cp-vec2(blur,blur*.6),uTime*0.5));wsum+=1.4;}
     if(uQuality>1.5){
-     ca+=0.7*(caust(cp+vec2(-blur*.7,blur),uTime*0.5)
+     ca+=0.7*(caust(cp+vec2(-blur*.7,blur),uTime*0.3)
              +caust(cp-vec2(-blur*.7,blur),uTime*0.5));wsum+=1.4;
      // second finer layer, counter-drifting, only where shallow enough to stay sharp
-     ca+=0.55*caust(cp*1.9+vec2(3.7,-uTime*0.22),uTime*0.38)*(1.-depth);wsum+=0.55;}
+     ca+=0.55*caust(cp*1.9+vec2(3.7,-uTime*0.12),uTime*0.23)*(1.-depth);wsum+=0.55;}
     ca=pow(ca/wsum,0.8)*1.3;
-    float focus=mix(0.55,0.18,depth);               // depth-of-field falloff
-    vec3 caTint=mix(vec3(.50,.92,.84),vec3(.88,.95,.58),clamp(.5+grad.x*1.4,0.,1.));
+    float focus=mix(0.24,0.05,depth);               // depth-of-field falloff
+    vec3 caTint=mix(vec3(.66,.76,.54),vec3(.84,.80,.55),clamp(.5+grad.x*1.4,0.,1.));
     col+=caTint*ca*focus*uCaustic;
     // wave lensing: crests focus light, troughs shade (soft, not ringy)
     col*=1.0+wh*0.16+clamp(dot(grad,vec2(.55,.35)),-1.,1.)*0.20*(1.-depth*.5);
-    col+=vec3(.35,.5,.48)*max(rippleH(vP),0.)*0.30;  // touch ripple light
+    col+=vec3(.34,.42,.34)*max(rippleH(vP),0.)*0.30;  // touch ripple light
     // depth fog: far/deep bottom melts into the water colour
     col=mix(col,deep*1.25,depth*depth*0.42);
     gl_FragColor=vec4(col*uTint,1.);}`});
@@ -363,18 +363,18 @@ const waterUniforms={uTime:{value:0},uRip:{value:ripples},uWave:{value:WAVE.tex}
     float cloudSoft=smoothstep(.30,.78,cloud);
     vec3 sky=mix(uHorizon,uSkyTop,smoothstep(.02,.75,R.y));
     sky=mix(sky,uSky,0.35);
-    sky=mix(sky,vec3(1.04),cloudSoft*0.58*uSun);          // soft cloud sheen
+    sky=mix(sky,uHorizon,cloudSoft*0.35*uSun);          // soft cloud sheen
     float sunAmt=max(dot(R,uSunDir),0.);
     sky+=uSunColor*(pow(sunAmt,16.)*0.45+pow(sunAmt,140.)*1.1)*uSun; // glow + glint
-    float refl=clamp((0.36+0.72*fresnel+radial*radial*0.18
-                     +clamp(length(grad)*0.20,0.,0.22))*uRefl,0.,0.92);
+    float refl=clamp((0.10+0.70*fresnel+radial*radial*0.05
+                     +clamp(length(grad)*0.20,0.,0.18))*uRefl,0.,0.8);
     // ---- refraction tint: clear at edges, deeper teal in the middle ----
     float depthFake=smoothstep(1.,0.15,radial);
     vec3 body=mix(uSky,uDeep,0.30+0.55*depthFake);
     vec3 col=mix(body,sky,refl);
     float ring=clamp(abs(h)*1.15+abs(waveH(vP))*0.85,0.,1.);
     col+=uSunColor*ring*0.20*uSun;
-    float alpha=clamp(0.12+refl*0.50+depthFake*0.15+ring*0.20,0.,0.86);
+    float alpha=clamp(0.10+refl*0.55+depthFake*0.12+ring*0.18,0.,0.70);
     gl_FragColor=vec4(col,alpha);}`});
  const water=new THREE.Mesh(g,mat);water.renderOrder=6;scene.add(water);
 }
@@ -462,7 +462,7 @@ function buildLilies(){
  // lotus flowers: layered petals
  const petalGeo=new THREE.SphereGeometry(0.16,10,8,0,Math.PI*2,0,Math.PI*0.55);
  for(let f=0;f<5;f++){
-  const host=lilies[Math.floor(Math.random()*lilies.length)];
+  const pads=lilies.filter(l=>l.isMesh),host=pads[Math.floor(Math.random()*pads.length)];
   const flower=new THREE.Group();
   const pink=new THREE.MeshStandardMaterial({color:0xffb7d5,roughness:.5,side:THREE.DoubleSide});
   const white=new THREE.MeshStandardMaterial({color:0xfff2f7,roughness:.5,side:THREE.DoubleSide});
@@ -476,14 +476,23 @@ function buildLilies(){
    new THREE.MeshStandardMaterial({color:0xffcf4d,roughness:.6}));
   heart.position.y=.13;heart.scale.y=.7;flower.add(heart);
   flower.position.set(host.position.x+.25,.03,host.position.z+.18);
-  flower.userData={baseY:.03,phase:Math.random()*6.28,x:flower.position.x,z:flower.position.z};
+  flower.userData={baseY:.03,phase:host.userData.phase,x:flower.position.x,z:flower.position.z,host};
   scene.add(flower);lilies.push(flower);}
 }
 // ---- reeds / grass tufts at the rim (instanced, sway in shader-less loop via rotation of few groups) ----
-const reedGroups=[];
+const windUniform={value:0};
+function addSway(mat){
+ mat.onBeforeCompile=sh=>{sh.uniforms.uWind=windUniform;
+  sh.vertexShader='uniform float uWind;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+   `#include <begin_vertex>
+    float ph=instanceMatrix[3].x*1.3+instanceMatrix[3].z*0.9;
+    float bend=transformed.y*transformed.y*0.055;
+    transformed.x+=(sin(uWind*1.5+ph)+0.4*sin(uWind*3.1+ph*2.0))*bend;
+    transformed.z+=cos(uWind*1.1+ph)*bend*0.7;`);};
+ return mat;}
 function buildReeds(){
  const blade=new THREE.ConeGeometry(0.035,1.5,5);blade.translate(0,.75,0);
- const mat=new THREE.MeshStandardMaterial({color:0x3d7a3a,roughness:.9});
+ const mat=addSway(new THREE.MeshStandardMaterial({color:0x3d7a3a,roughness:.9}));
  const N=260,inst=new THREE.InstancedMesh(blade,mat,N);
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),c=new THREE.Color();
  for(let i=0;i<N;i++){
@@ -497,8 +506,8 @@ function buildReeds(){
  // cattails
  const stem=new THREE.CylinderGeometry(.02,.03,1.7,5);stem.translate(0,.85,0);
  const head=new THREE.CapsuleGeometry(.06,.34,4,8);head.translate(0,1.62,0);
- const stems=new THREE.InstancedMesh(stem,new THREE.MeshStandardMaterial({color:0x4a7a3a,roughness:.9}),26);
- const heads=new THREE.InstancedMesh(head,new THREE.MeshStandardMaterial({color:0x6b4423,roughness:1}),26);
+ const stems=new THREE.InstancedMesh(stem,addSway(new THREE.MeshStandardMaterial({color:0x4a7a3a,roughness:.9})),26);
+ const heads=new THREE.InstancedMesh(head,addSway(new THREE.MeshStandardMaterial({color:0x6b4423,roughness:1})),26);
  for(let i=0;i<26;i++){const th=Math.random()*6.28,p=pondPoint(th,1.01+Math.random()*.04);
   e.set((Math.random()-.5)*.18,0,(Math.random()-.5)*.18);q.setFromEuler(e);s.set(1,.8+Math.random()*.5,1);
   m.compose(new THREE.Vector3(p.x,-0.25,p.z),q,s);stems.setMatrixAt(i,m);heads.setMatrixAt(i,m);}
@@ -875,8 +884,8 @@ function applyQuality(){
 document.querySelectorAll('#panel [data-g]').forEach(b=>b.onclick=()=>{
  GFX=SET.gfx=b.dataset.g;dprScale=1;applySize();syncGfx();applyQuality();saveSettings();});
 const MODES=[
- {icon:'☀️',sun:0xfff0d4,sunI:2.6,hemiI:1.05,bg:0x0e3d33,deep:0x0a4a5c,sky:0x9fd4e8,
-  skyTop:0x4f9fd2,horizon:0xdff4f2,sunCol:0xfff3d0,sunDir:[0.45,0.8,0.3],caustic:1,
+ {icon:'☀️',sun:0xfff0d4,sunI:2.6,hemiI:1.05,bg:0x1c3426,deep:0x14301f,sky:0x5f7a5c,
+  skyTop:0x6d8b96,horizon:0xb9c6b4,sunCol:0xfff3d0,sunDir:[0.45,0.8,0.3],caustic:1,
   tint:0xffffff,glow:0,fire:0,sunU:1,exp:1.12},
  {icon:'🌇',sun:0xff9a4d,sunI:2.0,hemiI:0.75,bg:0x2a2a3d,deep:0x0d3448,sky:0xd98a5e,
   skyTop:0x46589a,horizon:0xf7b978,sunCol:0xffa050,sunDir:[-0.72,0.30,0.25],caustic:.55,
@@ -1025,7 +1034,7 @@ let fpsAcc=0,fpsN=0,fpsTimer=0,rainRippleT=0;
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),0.05);T+=dt;
- waterUniforms.uTime.value=T;bottomUniforms.uTime.value=T;
+ waterUniforms.uTime.value=T;bottomUniforms.uTime.value=T;windUniform.value=T;
  updateWaves(dt);
  for(const k of kois)if(k.group.visible)updateKoi(k,dt);
  // food physics
@@ -1050,14 +1059,24 @@ function animate(){
   pel.mesh.position.set(pel.pos.x,pel.pos.y+Math.sin(T*2.2+pel.bobPhase)*0.012,pel.pos.z);
   if(pel.age>55){pel.mesh.scale.multiplyScalar(0.96);
    if(pel.mesh.scale.x<0.15)removePellet(pel);}}
- // lilies bob on ripples
+ // lily pads drift on the water, swivel, and get nudged by passing koi; lotus ride their pad
  for(const l of lilies){
-  const wh=sampleWave(l.userData.x,l.userData.z);
-  l.position.y=l.userData.baseY+wh*0.045+Math.sin(T*1.15+l.userData.phase)*0.008;
-  l.rotation.x=Math.sin(T*0.9+l.userData.phase)*0.03
-   +(sampleWave(l.userData.x,l.userData.z+0.3)-sampleWave(l.userData.x,l.userData.z-0.3))*0.10;
-  l.rotation.z=Math.cos(T*0.8+l.userData.phase)*0.03
-   -(sampleWave(l.userData.x+0.3,l.userData.z)-sampleWave(l.userData.x-0.3,l.userData.z))*0.10;}
+  const u=l.userData;
+  if(u.host){const h=u.host;
+   l.position.set(h.position.x+.12,h.position.y+.015,h.position.z+.09);
+   l.rotation.set(h.rotation.x,h.rotation.y-h.userData.yaw,h.rotation.z);continue;}
+  if(u.yaw===undefined){u.yaw=l.rotation.y;u.px=0;u.pz=0;}
+  let tx=0,tz=0;
+  for(const k of kois){const dx=u.x-k.pos.x,dz=u.z-k.pos.z,d=Math.hypot(dx,dz);
+   if(d<0.8&&d>0.001){const f=(0.8-d)*0.22*Math.min(k.speed,2);tx+=dx/d*f;tz+=dz/d*f;}}
+  const ease=Math.min(1,dt*1.5);
+  u.px+=(THREE.MathUtils.clamp(tx,-.22,.22)-u.px)*ease;u.pz+=(THREE.MathUtils.clamp(tz,-.22,.22)-u.pz)*ease;
+  l.position.set(u.x+Math.sin(T*0.42+u.phase)*0.07+u.px,
+   u.baseY+sampleWave(u.x,u.z)*0.045+Math.sin(T*1.15+u.phase)*0.008,
+   u.z+Math.cos(T*0.33+u.phase*1.7)*0.07+u.pz);
+  l.rotation.y=u.yaw+Math.sin(T*0.5+u.phase)*0.22;
+  l.rotation.x=Math.sin(T*0.9+u.phase)*0.05+(sampleWave(u.x,u.z+0.3)-sampleWave(u.x,u.z-0.3))*0.10;
+  l.rotation.z=Math.cos(T*0.8+u.phase)*0.05-(sampleWave(u.x+0.3,u.z)-sampleWave(u.x-0.3,u.z))*0.10;}
  for(const p of petals){p.m.position.y=0.02+sampleWave(p.m.position.x,p.m.position.z)*0.04+Math.sin(T*1.4+p.phase)*0.006;
   p.m.rotation.y+=p.spin*dt;
   p.m.position.x+=Math.sin(T*0.25+p.phase)*0.03*dt;
@@ -1083,11 +1102,11 @@ function animate(){
   rp.needsUpdate=true;rainRippleT-=dt;
   if(rainRippleT<0){rainRippleT=0.11-SET.rainAmt*0.0007;const p=randomPondPoint(0.95);
    addRipple(p.x,p.z,0.4,true);}}
- renderer.render(scene,camera);
- // adaptive DPR: keep max fps on phone
+ // adaptive DPR (before render, because resizing clears the canvas). Only steps down, so it cannot oscillate.
  fpsAcc+=dt;fpsN++;fpsTimer+=dt;
- if(fpsTimer>4){const avg=fpsAcc/fpsN;fpsAcc=0;fpsN=0;fpsTimer=0;
-  if(T>6&&avg>0.021&&dprScale>0.55){dprScale*=0.85;applySize();}} // down-only: no flicker
+ if(fpsTimer>2.5){const avg=fpsAcc/fpsN;fpsAcc=0;fpsN=0;fpsTimer=0;
+  if(T>6&&avg>0.024&&dprScale>0.55){dprScale*=0.82;applySize();}}
+ renderer.render(scene,camera);
  window.__fps=dt>0?Math.round(1/Math.max(dt,0.001)):0;
 }
 
