@@ -16,7 +16,4 @@ Interactive top-view koi pond, fullscreen and touch-reactive:
 
 Built with Three.js + **Recast** navigation (koi pathfind around rocks/lilies), **Jolt** physics (floating food pellets), **FastNoiseLite** (pond shape, banks, rock displacement) and **meshoptimizer** (rock mesh simplification). Wicked Engine / Terrain3D are native Godot/C++ tools and can't run in a browser page, so their web equivalents above are used instead.
 
-## 🤝 Anyone can improve this pond
-Fork it, make it better, and send a Pull Request — or open an issue with a bug or idea. See [CONTRIBUTING.md](CONTRIBUTING.md) for how. Bug/idea issue templates and a PR template are included.
-
 Made with ❤️ by Thirtéèn
