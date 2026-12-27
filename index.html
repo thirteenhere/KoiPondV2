@@ -17,13 +17,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2e2a;font-family:sy
 #bar button.on{background:rgba(255,145,60,.85);border-color:rgba(255,255,255,.5)}
 #bar button:active{transform:scale(.94)}
 #hint{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 66px);color:#eafff8;font-size:11.5px;text-shadow:0 1px 6px rgba(0,0,0,.65);white-space:nowrap;pointer-events:none;transition:opacity 1.2s}
-#panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,86vw);background:rgba(7,34,30,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:18px;color:#fff;padding:18px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,92vw);max-height:88dvh;overflow-y:auto;background:rgba(7,34,30,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:18px;color:#fff;padding:18px;display:none;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 #panel h3{margin:0 0 12px;font-size:16px}
 #panel .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
 #panel .row{display:flex;gap:8px}
 #panel .row button{flex:1;padding:11px 0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer}
 #panel .row button.on{background:#ff913c;border-color:#fff}
 #panel p{font-size:12px;opacity:.8;line-height:1.5;margin:12px 0 0}
+#panel .ctl{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+#panel .ctl label{flex:0 0 118px;opacity:.92}
+#panel .ctl input[type=range]{flex:1;accent-color:#ff913c;min-width:0}
+#panel .ctl input[type=color]{width:46px;height:32px;border:0;background:none;padding:0}
+#panel .ctl select{flex:1;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:7px}
+#panel .ctl .val{flex:0 0 38px;text-align:right;font-variant-numeric:tabular-nums;opacity:.85}
+#panel .chk{flex:1;text-align:right}
+#panel .chk input{width:20px;height:20px;accent-color:#ff913c}
+#panel h4{margin:11px 0 2px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+#shareMsg{font-size:12px;color:#9fe8c8;min-height:16px;margin-top:8px;word-break:break-all}
 #load{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#155e52,#07231f);color:#eafff8;transition:opacity .7s}
 #load .koi{font-size:52px;animation:swim 1.6s ease-in-out infinite}
 @keyframes swim{0%,100%{transform:translateX(-16px) rotate(-8deg)}50%{transform:translateX(16px) rotate(8deg)}}
@@ -38,19 +48,55 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b2e2a;font-family:sy
  <button id="rainBtn" title="Rain">🌧️</button>
  <button id="dayBtn" title="Time of day">☀️</button>
  <button id="fsBtn" title="Fullscreen">⛶</button>
+ <button id="editBtn" title="Edit pond">✏️ Edit</button>
  <button id="gfxBtn" title="Graphics">⚙️</button>
 </div>
 <div id="panel"><button class="x" id="panelX" aria-label="Close">✕</button>
- <h3>Graphics</h3>
+ <h3>✏️ Edit your pond</h3>
+ <h4>Water</h4>
+ <div class="ctl"><label>Water colour</label><input type="color" id="setWater"><span class="val" id="vWater"></span></div>
+ <div class="ctl"><label>Cool ↔ Warm</label><input type="range" id="setTemp" min="-100" max="100" step="1"><span class="val" id="vTemp"></span></div>
+ <div class="ctl"><label>Ripple strength</label><input type="range" id="setRipple" min="0.2" max="2.5" step="0.05"><span class="val" id="vRipple"></span></div>
+ <div class="ctl"><label>Reflection</label><input type="range" id="setRefl" min="0" max="1.6" step="0.05"><span class="val" id="vRefl"></span></div>
+ <div class="ctl"><label>Caustics</label><input type="range" id="setCaustic" min="0" max="2" step="0.05"><span class="val" id="vCaustic"></span></div>
+ <h4>Koi</h4>
+ <div class="ctl"><label>Koi count</label><input type="range" id="setKoi" min="3" max="20" step="1"><span class="val" id="vKoi"></span></div>
+ <div class="ctl"><label>Koi speed</label><input type="range" id="setSpeed" min="0.4" max="2" step="0.05"><span class="val" id="vSpeed"></span></div>
+ <div class="ctl"><label>Koi size</label><input type="range" id="setSize" min="0.6" max="1.6" step="0.05"><span class="val" id="vSize"></span></div>
+ <h4>Scene</h4>
+ <div class="ctl"><label>Lily pads</label><input type="range" id="setLily" min="0" max="100" step="5"><span class="val" id="vLily"></span></div>
+ <div class="ctl"><label>Rain</label><span class="chk"><input type="checkbox" id="setRain"></span></div>
+ <div class="ctl"><label>Rain amount</label><input type="range" id="setRainAmt" min="10" max="100" step="5"><span class="val" id="vRainAmt"></span></div>
+ <div class="ctl"><label>Dragonflies</label><span class="chk"><input type="checkbox" id="setDragon"></span></div>
+ <div class="ctl"><label>Petals</label><span class="chk"><input type="checkbox" id="setPetals"></span></div>
+ <div class="ctl"><label>Time of day</label><select id="setMode"><option value="0">☀️ Day</option><option value="1">🌇 Sunset</option><option value="2">🌙 Night</option></select></div>
+ <h4>Graphics</h4>
  <div class="row"><button data-g="low">Low</button><button data-g="mid">Mid</button><button data-g="high">High</button></div>
- <p>Higher = finer wave physics, softer sky reflection, sharper caustics &amp; shadows. Quality also adapts automatically to keep the pond smooth on your phone.</p>
+ <p>Settings save automatically on this device. Share copies a link with your pond settings in it — anyone opening it sees your pond.</p>
+ <div class="row" style="margin-top:12px"><button id="shareBtn">🔗 Share</button><button id="resetBtn">↺ Reset</button></div>
+ <div id="shareMsg"></div>
 </div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import FastNoiseLite from './FastNoiseLite.js';
-// koi-pond-v2-water: dynamic wave-sim + soft sky reflection + caustic depth; Recast nav + Jolt + FastNoiseLite + meshoptimizer
+// koi-pond-v2-editor: editable for everyone (localStorage + share URL) + wave-sim dynamic wave-sim + soft sky reflection + caustic depth; Recast nav + Jolt + FastNoiseLite + meshoptimizer
 const params=new URLSearchParams(location.search);
+// ---- editable settings: defaults < localStorage < URL params (shared links win) ----
+const SET_DEF={water:'#0a4a5c',temp:0,ripple:1,refl:1,caustic:1,koi:12,speed:1,size:1,
+ lily:100,rain:0,rainAmt:70,dragon:1,petals:1,mode:0,gfx:'high'};
+const SET={...SET_DEF};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('koi-v2-settings')||'{}'))}catch(e){}
+for(const k of Object.keys(SET_DEF)){const v=params.get(k);if(v!==null)
+ SET[k]=k==='water'?('#'+v.replace('#','')):parseFloat(v);}
+if(params.get('gfx')&&['low','mid','high'].includes(params.get('gfx')))SET.gfx=params.get('gfx');
+const clampSet=()=>{const c=(k,a,b)=>SET[k]=Math.min(b,Math.max(a,+SET[k]||0));
+ c('temp',-100,100);c('ripple',.2,2.5);c('refl',0,1.6);c('caustic',0,2);
+ c('koi',3,20);SET.koi=Math.round(SET.koi);c('speed',.4,2);c('size',.6,1.6);
+ c('lily',0,100);c('rainAmt',10,100);c('mode',0,2);SET.mode=Math.round(SET.mode);
+ if(!/^#[0-9a-f]{6}$/i.test(SET.water))SET.water=SET_DEF.water;
+ if(!['low','mid','high'].includes(SET.gfx))SET.gfx='high';};
+clampSet();
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -58,8 +104,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0e3d33);
 const camera=new THREE.PerspectiveCamera(46,1,.1,80);
-let GFX='high';
-try{const g=localStorage.getItem('koi-gfx');if(['low','mid','high'].includes(g))GFX=g;}catch(e){}
+let GFX=SET.gfx;
 const DPR={low:1,mid:1.3,high:1.75};
 let dprScale=1;
 function applySize(){
@@ -163,7 +208,7 @@ function addRipple(x,z,strength=1,ambient=false){
  let slot;
  if(ambient){slot=TOUCH_R+ambientIdx;ambientIdx=(ambientIdx+1)%(MAXR-TOUCH_R);}
  else{slot=rippleIdx;rippleIdx=(rippleIdx+1)%TOUCH_R;}
- ripples[slot].set(x,z,T,strength);
+ strength*=SET.ripple;ripples[slot].set(x,z,T,strength);
  injectWave(x,z,0.16+strength*0.22,strength*0.42);}
 const rippleGLSL=`
  uniform vec4 uRip[${MAXR}];uniform float uTime;uniform sampler2D uWave;
@@ -267,7 +312,7 @@ const waterUniforms={uTime:{value:0},uRip:{value:ripples},uWave:{value:WAVE.tex}
  uSkyTop:{value:new THREE.Color(0x5aa7d6)},uHorizon:{value:new THREE.Color(0xd8f0f2)},
  uSunColor:{value:new THREE.Color(0xfff3d0)},
  uSunDir:{value:new THREE.Vector3(0.45,0.8,0.3).normalize()},
- uSun:{value:1},uQuality:{value:2}};
+ uSun:{value:1},uQuality:{value:2},uRefl:{value:1}};
 {
  const rings=18,segs=96,posA=[],uvA=[],idx=[];
  for(let ri=0;ri<=rings;ri++)for(let si=0;si<=segs;si++){
@@ -287,7 +332,7 @@ const waterUniforms={uTime:{value:0},uRip:{value:ripples},uWave:{value:WAVE.tex}
     gl_Position=projectionMatrix*viewMatrix*wp;}`,
   fragmentShader:`varying vec2 vP;varying vec3 vWorld;
    uniform vec3 uDeep,uSky,uSkyTop,uHorizon,uSunColor,uSunDir;
-   uniform float uSun,uQuality;${rippleGLSL}
+   uniform float uSun,uQuality,uRefl;${rippleGLSL}
    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);
     f=f*f*(3.-2.*f);
@@ -321,8 +366,8 @@ const waterUniforms={uTime:{value:0},uRip:{value:ripples},uWave:{value:WAVE.tex}
     sky=mix(sky,vec3(1.04),cloudSoft*0.58*uSun);          // soft cloud sheen
     float sunAmt=max(dot(R,uSunDir),0.);
     sky+=uSunColor*(pow(sunAmt,16.)*0.45+pow(sunAmt,140.)*1.1)*uSun; // glow + glint
-    float refl=clamp(0.36+0.72*fresnel+radial*radial*0.18
-                     +clamp(length(grad)*0.20,0.,0.22),0.,0.86);
+    float refl=clamp((0.36+0.72*fresnel+radial*radial*0.18
+                     +clamp(length(grad)*0.20,0.,0.22))*uRefl,0.,0.92);
     // ---- refraction tint: clear at edges, deeper teal in the middle ----
     float depthFake=smoothstep(1.,0.15,radial);
     vec3 body=mix(uSky,uDeep,0.30+0.55*depthFake);
@@ -557,7 +602,7 @@ const kois=[];
 function buildKoi(){
  const bodyGeo=koiBodyGeometry();
  const tailGeo=finGeometry(0.46,0.24),pecGeo=finGeometry(0.30,0.13);
- for(let i=0;i<12;i++){
+ for(let i=0;i<20;i++){
   const type=KOI_TYPES[i%KOI_TYPES.length];
   const scale=0.78+Math.random()*0.34;
   const group=new THREE.Group();
@@ -575,7 +620,7 @@ function buildKoi(){
   shadow.rotation.x=-Math.PI/2;shadow.renderOrder=1;scene.add(shadow);
   const th=Math.random()*6.28,p=pondPoint(th,0.25+Math.random()*0.5);
   group.scale.setScalar(scale);scene.add(group);
-  kois.push({group,body,tail,pecL,pecR,shadow,scale,
+  kois.push({group,body,tail,pecL,pecR,shadow,scale,baseScale:scale,
    basePos:bodyGeo.attributes.position.array.slice(),
    pos:new THREE.Vector3(p.x,-0.20-Math.random()*0.16,p.z),
    heading:Math.random()*6.28,speed:0.4,state:'wander',stateT:0,
@@ -813,11 +858,11 @@ const $=id=>document.getElementById(id);
 $('feedBtn').onclick=()=>{feedArmed=!feedArmed;$('feedBtn').classList.toggle('on',feedArmed);
  $('hint').style.opacity=feedArmed?1:0;
  if(feedArmed)$('hint').textContent='Tap the water to drop food 🍡';};
-$('rainBtn').onclick=()=>{rainOn=!rainOn;rainPts.visible=rainOn;
- $('rainBtn').classList.toggle('on',rainOn);};
+$('rainBtn').onclick=()=>{SET.rain=SET.rain?0:1;applySettings();saveSettings();};
 $('fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();
  else document.documentElement.requestFullscreen?.().catch(()=>{});};
-$('gfxBtn').onclick=()=>{$('panel').style.display='block';syncGfx();};
+$('gfxBtn').onclick=()=>{$('panel').style.display='block';syncEditor();};
+$('editBtn').onclick=()=>{$('panel').style.display='block';syncEditor();};
 $('panelX').onclick=()=>$('panel').style.display='none';
 function syncGfx(){document.querySelectorAll('#panel [data-g]').forEach(b=>
  b.classList.toggle('on',b.dataset.g===GFX));}
@@ -828,8 +873,7 @@ function applyQuality(){
  if(WAVE.w!==w)initWave(w,h);
  sun.castShadow=GFX!=='low';}
 document.querySelectorAll('#panel [data-g]').forEach(b=>b.onclick=()=>{
- GFX=b.dataset.g;try{localStorage.setItem('koi-gfx',GFX)}catch(e){}dprScale=1;applySize();syncGfx();
- applyQuality();});
+ GFX=SET.gfx=b.dataset.g;dprScale=1;applySize();syncGfx();applyQuality();saveSettings();});
 const MODES=[
  {icon:'☀️',sun:0xfff0d4,sunI:2.6,hemiI:1.05,bg:0x0e3d33,deep:0x0a4a5c,sky:0x9fd4e8,
   skyTop:0x4f9fd2,horizon:0xdff4f2,sunCol:0xfff3d0,sunDir:[0.45,0.8,0.3],caustic:1,
@@ -852,8 +896,57 @@ function applyMode(i){modeIdx=i;const m=MODES[i];$('dayBtn').textContent=m.icon;
  bottomUniforms.uCaustic.value=m.caustic;
  bottomUniforms.uTint.value.set(m.tint);renderer.toneMappingExposure=m.exp;
  lanternGlows.forEach(g=>g.emissiveIntensity=m.glow);
- if(fireflies)fireflies.material.opacity=m.fire;}
-$('dayBtn').onclick=()=>applyMode((modeIdx+1)%3);
+ if(fireflies)fireflies.material.opacity=m.fire;applyWater();}
+$('dayBtn').onclick=()=>{SET.mode=(modeIdx+1)%3;applySettings();saveSettings();};
+// ---- editor: apply / save / share / reset ----
+function applyWater(){
+ const base=new THREE.Color(SET.water),t=SET.temp/100;
+ const shift=new THREE.Color(t<0?0x1a5f9e:0xd97a2e);
+ waterUniforms.uDeep.value.copy(base).lerp(shift,Math.abs(t)*0.32);
+ waterUniforms.uRefl.value=SET.refl;
+ bottomUniforms.uCaustic.value=MODES[modeIdx].caustic*SET.caustic;
+ const tint=new THREE.Color(MODES[modeIdx].tint);
+ bottomUniforms.uTint.value.copy(tint).lerp(shift,Math.abs(t)*0.12);}
+function applySettings(){
+ clampSet();applyMode(SET.mode);
+ kois.forEach((k,i)=>{const on=i<SET.koi;k.group.visible=on;k.shadow.visible=on;
+  k.scale=k.baseScale*SET.size;k.group.scale.setScalar(k.scale);});
+ lilies.forEach((l,i)=>l.visible=(i+0.5)/Math.max(1,lilies.length)<=SET.lily/100);
+ rainOn=!!SET.rain;if(rainPts){rainPts.visible=rainOn;
+  rainPts.geometry.setDrawRange(0,Math.floor(700*SET.rainAmt/100));}
+ $('rainBtn').classList.toggle('on',rainOn);
+ dragonflies.forEach(d=>d.g.visible=!!SET.dragon);
+ petals.forEach(p=>p.m.visible=!!SET.petals);
+ if(GFX!==SET.gfx){GFX=SET.gfx;dprScale=1;applySize();applyQuality();}
+ syncGfx();}
+function saveSettings(){try{localStorage.setItem('koi-v2-settings',JSON.stringify(SET))}catch(e){}}
+function shareURL(){const q=new URLSearchParams();
+ for(const k of Object.keys(SET_DEF)){if(String(SET[k])!==String(SET_DEF[k]))
+  q.set(k,k==='water'?SET[k].slice(1):SET[k]);}
+ return location.origin+location.pathname+(q.toString()?'?'+q:'');}
+const FIELDS=[['setWater','water','vWater',v=>v],['setTemp','temp','vTemp',v=>v+'°'],
+ ['setRipple','ripple','vRipple',v=>(+v).toFixed(2)+'×'],['setRefl','refl','vRefl',v=>(+v).toFixed(2)+'×'],
+ ['setCaustic','caustic','vCaustic',v=>(+v).toFixed(2)+'×'],['setKoi','koi','vKoi',v=>v],
+ ['setSpeed','speed','vSpeed',v=>(+v).toFixed(2)+'×'],['setSize','size','vSize',v=>(+v).toFixed(2)+'×'],
+ ['setLily','lily','vLily',v=>v+'%'],['setRainAmt','rainAmt','vRainAmt',v=>v+'%']];
+function syncEditor(){for(const [id,k,vid,fmt] of FIELDS){$(id).value=SET[k];$(vid).textContent=fmt(SET[k]);}
+ $('setRain').checked=!!SET.rain;$('setDragon').checked=!!SET.dragon;
+ $('setPetals').checked=!!SET.petals;$('setMode').value=SET.mode;syncGfx();}
+for(const [id,k,vid,fmt] of FIELDS)$(id).addEventListener('input',e=>{
+ SET[k]=k==='water'?e.target.value:parseFloat(e.target.value);
+ $(vid).textContent=fmt(SET[k]);applySettings();saveSettings();});
+for(const [id,k] of [['setRain','rain'],['setDragon','dragon'],['setPetals','petals']])
+ $(id).addEventListener('change',e=>{SET[k]=e.target.checked?1:0;applySettings();saveSettings();});
+$('setMode').addEventListener('change',e=>{SET.mode=+e.target.value;applySettings();saveSettings();});
+$('shareBtn').onclick=async()=>{const url=shareURL();
+ history.replaceState(null,'',url);
+ try{await navigator.clipboard.writeText(url);$('shareMsg').textContent='✅ Link copied — anyone opening it sees your pond.';}
+ catch(e){$('shareMsg').textContent=url;}
+ if(navigator.share)try{await navigator.share({title:'My Koi Pond',url})}catch(e){}};
+$('resetBtn').onclick=()=>{Object.assign(SET,SET_DEF);
+ try{localStorage.removeItem('koi-v2-settings')}catch(e){}
+ history.replaceState(null,'',location.pathname);
+ applySettings();syncEditor();$('shareMsg').textContent='↺ Reset to defaults.';};
 // ---- koi brain ----
 function updateKoi(k,dt){
  k.stateT+=dt;k.pathTimer-=dt;k.mouthT-=dt;
@@ -884,7 +977,7 @@ function updateKoi(k,dt){
  const wp=k.state==='food'&&goalDist<1.2?k.goal:k.path[0]||k.goal;
  let desired=Math.atan2(wp.x-k.pos.x,wp.z-k.pos.z);
  // separation
- for(const o of kois){if(o===k)continue;
+ for(const o of kois){if(o===k||!o.group.visible)continue;
   const dx=k.pos.x-o.pos.x,dz=k.pos.z-o.pos.z,d=Math.hypot(dx,dz);
   if(d>0.001&&d<1.0){const away=Math.atan2(dx,dz);
    desired+=wrapAngle(away-desired)*(1.0-d)*(k.state==='food'?0.35:1.1);}}
@@ -902,6 +995,7 @@ function updateKoi(k,dt){
  else if(k.state==='food')targetSpeed=Math.min(1.55,0.35+goalDist); // brake on approach
  else if(k.state==='follow')targetSpeed=goalDist>1.4?1.9:0.75;
  if(k.state==='wander')targetSpeed=k.cruise*(0.75+0.45*Math.sin(T*0.35+k.seed*2.1));
+ targetSpeed*=SET.speed;
  k.speed+=(targetSpeed-k.speed)*Math.min(1,dt*(k.state==='flee'?5:1.6));
  k.pos.x+=Math.sin(k.heading)*k.speed*dt;
  k.pos.z+=Math.cos(k.heading)*k.speed*dt;
@@ -933,7 +1027,7 @@ function animate(){
  const dt=Math.min(clock.getDelta(),0.05);T+=dt;
  waterUniforms.uTime.value=T;bottomUniforms.uTime.value=T;
  updateWaves(dt);
- for(const k of kois)updateKoi(k,dt);
+ for(const k of kois)if(k.group.visible)updateKoi(k,dt);
  // food physics
  if(joltReady&&pellets.some(p=>p.body))joltIface.Step(dt,1);
  for(const pel of [...pellets]){
@@ -987,14 +1081,13 @@ function animate(){
     rp.setX(i,p.x);rp.setZ(i,p.z);}
    rp.setY(i,y);}
   rp.needsUpdate=true;rainRippleT-=dt;
-  if(rainRippleT<0){rainRippleT=0.06;const p=randomPondPoint(0.95);
+  if(rainRippleT<0){rainRippleT=0.11-SET.rainAmt*0.0007;const p=randomPondPoint(0.95);
    addRipple(p.x,p.z,0.4,true);}}
  renderer.render(scene,camera);
  // adaptive DPR: keep max fps on phone
  fpsAcc+=dt;fpsN++;fpsTimer+=dt;
- if(fpsTimer>2.5){const avg=fpsAcc/fpsN;fpsAcc=0;fpsN=0;fpsTimer=0;
-  if(avg>0.021&&dprScale>0.55){dprScale*=0.82;applySize();}
-  else if(avg<0.0125&&dprScale<1){dprScale=Math.min(1,dprScale*1.12);applySize();}}
+ if(fpsTimer>4){const avg=fpsAcc/fpsN;fpsAcc=0;fpsN=0;fpsTimer=0;
+  if(T>6&&avg>0.021&&dprScale>0.55){dprScale*=0.85;applySize();}} // down-only: no flicker
  window.__fps=dt>0?Math.round(1/Math.max(dt,0.001)):0;
 }
 
@@ -1004,7 +1097,7 @@ function animate(){
  await buildRocks();       // meshoptimizer-simplified rocks first (nav obstacles)
  buildLilies();buildReeds();buildLanterns();buildKoi();buildAmbient();
  for(const k of kois){const p=randomPondPoint();setGoal(k,p.x,p.z,'wander');}
- applyMode(Math.min(2,Math.max(0,parseInt(params.get('mode')||'0')||0)));applyQuality();
+ applyQuality();applySettings();syncEditor();
  animate();
  const load=document.getElementById('load');
  load.style.opacity=0;setTimeout(()=>load.remove(),750);
@@ -1019,7 +1112,7 @@ function animate(){
  window.__koi={kois:()=>kois.length,pellets:()=>pellets.length,
   waveEnergy:()=>{let e=0;for(let i=0;i<WAVE.cur.length;i+=7)e+=Math.abs(WAVE.cur[i]);return e;},
   waveGrid:()=>[WAVE.w,WAVE.h],
-  states:()=>kois.map(k=>k.state),feed:(x,z)=>dropFood(x,z)};
+  states:()=>kois.map(k=>k.state),feed:(x,z)=>dropFood(x,z),settings:()=>({...SET}),shareURL};
 })();
 </script>
 </body></html>
